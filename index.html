@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>el taller. · Tu tarjeta de fidelidad</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rye&display=swap">
+<link rel="stylesheet" href="estilo.css">
+<link rel="apple-touch-icon" href="img/medallon.png">
+</head>
+<body>
+<main>
+  <header>
+    <img class="medallon" src="img/medallon.png" alt="">
+    <img class="rotulo" src="img/rotulo.png" alt="el taller. Barbería a Medida">
+  </header>
+
+  <section id="registro" hidden>
+    <h1>10 sellos = 50 % dto.</h1>
+    <form id="form">
+      <label for="nombre">Tu nombre y apellido</label>
+      <input type="text" id="nombre" minlength="2" maxlength="60" autocomplete="name" required>
+      <label class="acepto"><input type="checkbox" id="acepto" required> Acepto que guarden mi nombre y mis sellos para la tarjeta de fidelidad.</label>
+      <details>
+        <summary>Información de privacidad</summary>
+        <p>Responsable: [NOMBRE Y NIF DEL TITULAR]. Finalidad: gestionar tu tarjeta de fidelidad. Base legal: tu consentimiento. Datos: nombre, sellos y fechas de las visitas selladas. Se guardan en Supabase hasta que pidas la baja. Puedes acceder, corregir o borrar tus datos, o retirar el consentimiento, escribiendo a [EMAIL DE CONTACTO], y reclamar ante la AEPD (aepd.es).</p>
+      </details>
+      <button id="crear">Crear mi tarjeta</button>
+    </form>
+  </section>
+
+  <section id="tarjeta" hidden>
+    <div class="franja" id="sellos"></div>
+    <div class="fila"><strong id="quien"></strong><strong id="cuenta"></strong></div>
+    <p id="mensaje"></p>
+    <div class="qr" id="qr"></div>
+    <p class="centro">Enseña este código en cada visita.<br>Añade esta página a tu pantalla de inicio para tenerla a mano.</p>
+  </section>
+
+  <div id="aviso" role="alert"></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="config.js"></script>
+<script src="sellos.js"></script>
+<script src="comun.js"></script>
+<script>
+const CLAVE = 'eltaller-tarjeta';
+const delEnlace = () => new URLSearchParams(location.hash.slice(1)).get('t');
+const guardado = () => { try { return localStorage.getItem(CLAVE); } catch { return null; } };
+const guardar = (t) => { try { t ? localStorage.setItem(CLAVE, t) : localStorage.removeItem(CLAVE); } catch {} };
+let token = delEnlace() || guardado();
+
+function verRegistro() {
+  $('tarjeta').hidden = true;
+  $('registro').hidden = false;
+}
+
+async function cargar() {
+  const { data, error } = await db.rpc('mi_tarjeta', { p_token: token });
+  if (error) return aviso('No se ha podido cargar tu tarjeta. Revisa la conexión y recarga.');
+  if (!data.length) {
+    token = null; guardar(null); history.replaceState(null, '', location.pathname);
+    return verRegistro();
+  }
+  const { nombre, sellos } = data[0];
+  aviso('');
+  guardar(token);
+  history.replaceState(null, '', '#t=' + token);
+  pintarSellos($('sellos'), sellos);
+  $('quien').textContent = nombre;
+  $('cuenta').textContent = sellos + '/10';
+  $('mensaje').textContent = sellos >= 10 ? '¡50 % listo! Enséñala en el local.' :
+    (sellos === 9 ? 'Te falta 1 sello para tu 50 %.' : 'Te faltan ' + (10 - sellos) + ' sellos para tu 50 %.');
+  pintarQR($('qr'), token);
+  $('registro').hidden = true;
+  $('tarjeta').hidden = false;
+}
+
+$('form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  $('crear').disabled = true;
+  const { data, error } = await db.rpc('registrar_cliente', { p_nombre: $('nombre').value, p_acepta: $('acepto').checked });
+  $('crear').disabled = false;
+  if (error) return aviso('No se ha podido crear la tarjeta. Inténtalo de nuevo.');
+  token = data;
+  guardar(token);
+  cargar();
+});
+
+if (!listo) { verRegistro(); aviso('Falta configurar config.js'); }
+else if (token) cargar();
+else verRegistro();
+
+// Actualiza los sellos mientras la tarjeta está en pantalla
+setInterval(() => { if (listo && token && !document.hidden) cargar(); }, 15000);
+document.addEventListener('visibilitychange', () => { if (listo && token && !document.hidden) cargar(); });
+</script>
+</body>
+</html>
