@@ -24,6 +24,7 @@
     <form id="login">
       <label for="email">Email</label><input type="email" id="email" autocomplete="username" required>
       <label for="pass">Contraseña</label><input type="password" id="pass" autocomplete="current-password" required>
+      <label class="acepto"><input type="checkbox" id="mantener" checked> Mantener la sesión iniciada</label>
       <button>Entrar</button>
     </form>
   </section>
@@ -72,7 +73,12 @@ let actual = null, lector = null;
 
 async function entrar() {
   const { data, error } = await db.rpc('es_personal');
-  if (error || data !== true) {
+  if (error) {
+    // Sin conexión no se cierra la sesión guardada
+    $('entrada').hidden = false; $('panel').hidden = true;
+    return aviso('No hay conexión. Cierra y vuelve a abrir el panel.');
+  }
+  if (data !== true) {
     await db.auth.signOut();
     $('entrada').hidden = false; $('panel').hidden = true;
     return aviso('Este usuario no está dado de alta como personal.');
@@ -170,6 +176,7 @@ $('salir').onclick = async () => { await pararCamara(); await db.auth.signOut();
 
 $('login').onsubmit = async (e) => {
   e.preventDefault();
+  localStorage.setItem(PREFERENCIA, $('mantener').checked ? 'si' : 'no');
   const { error } = await db.auth.signInWithPassword({ email: $('email').value, password: $('pass').value });
   if (error) return aviso('Email o contraseña incorrectos.');
   $('pass').value = '';
