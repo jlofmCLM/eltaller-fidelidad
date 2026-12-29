@@ -7,8 +7,8 @@
   "id": "./personal.html",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0d0c0b",
-  "theme_color": "#0d0c0b",
+  "background_color": "#efe2c4",
+  "theme_color": "#efe2c4",
   "icons": [
     {
       "src": "img/icono-192.png",

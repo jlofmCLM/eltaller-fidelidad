@@ -2,64 +2,86 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>el taller. · Panel del personal</title>
 <link rel="manifest" href="panel.webmanifest">
-<meta name="theme-color" content="#0d0c0b">
+<meta name="theme-color" content="#efe2c4">
 <link rel="apple-touch-icon" href="img/icono-180.png">
 <link rel="icon" href="img/icono-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rye&display=swap">
-<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="panel.css">
 </head>
 <body>
-<main>
-  <header>
-    <img class="medallon" src="img/medallon.png" alt="">
-    <img class="rotulo" src="img/rotulo.png" alt="el taller. Barbería a Medida">
+<div id="app">
+  <header class="barra">
+    <img src="img/medallon.png" alt="">
+    <img src="img/rotulo.png" alt="el taller. Barbería a Medida">
   </header>
 
-  <section id="entrada" hidden>
-    <h1>Personal</h1>
-    <form id="login">
+  <main id="entrada" class="vista" hidden>
+    <h1 style="margin-top:auto">Personal</h1>
+    <form id="login" style="margin-bottom:auto">
       <label for="email">Email</label><input type="email" id="email" autocomplete="username" required>
       <label for="pass">Contraseña</label><input type="password" id="pass" autocomplete="current-password" required>
       <label class="acepto"><input type="checkbox" id="mantener" checked> Mantener la sesión iniciada</label>
-      <button>Entrar</button>
+      <button class="boton" style="margin-top:14px">Entrar</button>
     </form>
-  </section>
+  </main>
 
-  <section id="panel" hidden>
-    <button id="escanear">Escanear tarjeta</button>
-    <div id="lector"></div>
-    <label for="buscar">O busca por nombre</label>
-    <input type="search" id="buscar" autocomplete="off">
-    <div id="resultados"></div>
-
-    <div id="ficha" hidden>
-      <div class="fila"><strong id="quien"></strong><strong id="cuenta"></strong></div>
-      <div class="franja" id="sellos" style="margin-top:12px"></div>
-      <button id="sumar">+ Poner sello</button>
-      <button id="canjear">Canjear 50 % y empezar de nuevo</button>
-      <button id="quitar" class="sec">Quitar un sello</button>
-      <button id="darqr" class="sec">Mostrar QR para que recupere su tarjeta</button>
-      <button id="borrar" class="sec">Borrar cliente y sus datos</button>
+  <main id="v-escanear" class="vista" hidden>
+    <button id="escanear" class="disparo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 12h10"/></svg>
+      Escanear tarjeta
+    </button>
+    <div id="camara" hidden>
+      <div id="lector"></div>
+      <button id="cerrarcamara" class="boton sec">Cerrar cámara</button>
     </div>
+  </main>
 
-    <button id="verqr" class="sec">QR del mostrador</button>
-    <button id="salir" class="sec">Cerrar sesión</button>
-  </section>
+  <main id="v-clientes" class="vista" hidden>
+    <input type="search" id="buscar" placeholder="Buscar por nombre" aria-label="Buscar por nombre" autocomplete="off">
+    <div id="resultados" style="display:contents"></div>
+  </main>
 
-  <section id="mostrador" hidden>
+  <main id="v-qr" class="vista" hidden>
     <h1 id="titulo"></h1>
     <div class="qr" id="qr"></div>
-    <p class="centro">10 sellos = 50 % de descuento</p>
-    <button id="imprimir">Imprimir</button>
-    <button id="volver" class="sec">Volver</button>
-  </section>
+    <p class="centro" id="nota"></p>
+    <button id="imprimir" class="boton">Imprimir</button>
+  </main>
 
-  <div id="aviso" role="alert"></div>
-</main>
+  <main id="v-ajustes" class="vista" hidden>
+    <h1>Ajustes</h1>
+    <p class="centro">Sesión de <strong id="usuario"></strong></p>
+    <button id="salir" class="boton sec">Cerrar sesión</button>
+  </main>
+
+  <nav id="pestanas" hidden>
+    <button data-v="escanear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 12h10"/></svg>Escanear</button>
+    <button data-v="clientes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M18 15c3 .5 4 3 4 6"/></svg>Clientes</button>
+    <button data-v="qr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM21 14v7h-7"/></svg>Mi QR</button>
+    <button data-v="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Ajustes</button>
+  </nav>
+</div>
+
+<section id="ficha" hidden aria-labelledby="quien">
+  <div class="cabecera"><button id="atras" aria-label="Volver">←</button><strong id="quien"></strong></div>
+  <div class="vista">
+    <div id="cuenta"></div>
+    <div class="franja" id="sellos"></div>
+    <button id="quitar" class="boton sec">Quitar un sello</button>
+    <button id="darqr" class="boton sec">QR para recuperar su tarjeta</button>
+    <button id="borrar" class="peligro">Borrar cliente y sus datos</button>
+  </div>
+  <div class="pie">
+    <button id="sumar" class="boton">+ Poner sello</button>
+    <button id="canjear" class="boton">Canjear 50 % de descuento</button>
+  </div>
+</section>
+
+<div id="aviso" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
@@ -67,127 +89,6 @@
 <script src="config.js"></script>
 <script src="sellos.js"></script>
 <script src="comun.js"></script>
-<script>
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-let actual = null, lector = null;
-
-async function entrar() {
-  const { data, error } = await db.rpc('es_personal');
-  if (error) {
-    // Sin conexión no se cierra la sesión guardada
-    $('entrada').hidden = false; $('panel').hidden = true;
-    return aviso('No hay conexión. Cierra y vuelve a abrir el panel.');
-  }
-  if (data !== true) {
-    await db.auth.signOut();
-    $('entrada').hidden = false; $('panel').hidden = true;
-    return aviso('Este usuario no está dado de alta como personal.');
-  }
-  aviso('');
-  $('entrada').hidden = true; $('panel').hidden = false;
-}
-
-async function abrir(token) {
-  const { data, error } = await db.rpc('mi_tarjeta', { p_token: token });
-  if (error || !data.length) { $('ficha').hidden = true; return aviso('Tarjeta no encontrada.'); }
-  actual = token;
-  const { nombre, sellos } = data[0];
-  $('quien').textContent = nombre;
-  $('cuenta').textContent = sellos + '/10';
-  pintarSellos($('sellos'), sellos);
-  $('sumar').hidden = sellos >= 10;
-  $('canjear').hidden = sellos < 10;
-  $('ficha').hidden = false;
-}
-
-async function accion(funcion) {
-  const botones = document.querySelectorAll('#ficha button');
-  botones.forEach((b) => b.disabled = true);
-  const { error } = await db.rpc(funcion, { p_token: actual });
-  botones.forEach((b) => b.disabled = false);
-  aviso(error ? error.message : '');
-  if (funcion !== 'borrar_cliente') await abrir(actual);
-  else if (!error) { $('ficha').hidden = true; $('resultados').textContent = ''; aviso('Cliente borrado.'); }
-}
-
-async function pararCamara() {
-  if (!lector) return;
-  const l = lector; lector = null;
-  try { await l.stop(); l.clear(); } catch {}
-  $('escanear').textContent = 'Escanear tarjeta';
-}
-
-$('escanear').onclick = async () => {
-  if (lector) return pararCamara();
-  aviso('');
-  lector = new Html5Qrcode('lector');
-  $('escanear').textContent = 'Cerrar cámara';
-  try {
-    await lector.start({ facingMode: 'environment' }, { fps: 10, qrbox: 220 }, async (texto) => {
-      if (!lector) return;
-      await pararCamara();
-      UUID.test(texto) ? abrir(texto) : aviso('Ese QR no es una tarjeta.');
-    });
-  } catch {
-    lector = null;
-    $('escanear').textContent = 'Escanear tarjeta';
-    aviso('No se puede usar la cámara. Da permiso en el navegador.');
-  }
-};
-
-let espera;
-$('buscar').oninput = () => {
-  clearTimeout(espera);
-  espera = setTimeout(async () => {
-    const texto = $('buscar').value.trim();
-    $('resultados').textContent = '';
-    if (texto.length < 2) return;
-    const { data, error } = await db.rpc('buscar_clientes', { p_texto: texto });
-    if (error) return aviso(error.message);
-    if (texto !== $('buscar').value.trim()) return;
-    $('resultados').textContent = '';
-    for (const c of data) {
-      const b = document.createElement('button');
-      b.className = 'resultado sec';
-      b.textContent = c.nombre + ' · ' + c.sellos + '/10 · alta ' + new Date(c.creado_en).toLocaleDateString('es-ES');
-      b.onclick = () => { $('resultados').textContent = ''; abrir(c.token); };
-      $('resultados').append(b);
-    }
-  }, 300);
-};
-
-$('sumar').onclick = () => accion('sumar_sello');
-$('quitar').onclick = () => accion('quitar_sello');
-$('canjear').onclick = () => confirm('¿Aplicar el 50 % y reiniciar la tarjeta?') && accion('canjear_premio');
-$('borrar').onclick = () => confirm('¿Borrar este cliente para siempre? No se puede deshacer.') && accion('borrar_cliente');
-
-async function mostrarQR(titulo, direccion) {
-  await pararCamara();
-  $('titulo').textContent = titulo;
-  pintarQR($('qr'), direccion);
-  $('panel').hidden = true; $('mostrador').hidden = false;
-}
-const web = () => new URL('index.html', location.href).href;
-$('verqr').onclick = () => mostrarQR('Escanea y consigue tu tarjeta', web());
-$('darqr').onclick = () => mostrarQR('Escanea para recuperar tu tarjeta', web() + '#t=' + actual);
-$('volver').onclick = () => { $('mostrador').hidden = true; $('panel').hidden = false; };
-$('imprimir').onclick = () => print();
-$('salir').onclick = async () => { await pararCamara(); await db.auth.signOut(); location.reload(); };
-
-$('login').onsubmit = async (e) => {
-  e.preventDefault();
-  localStorage.setItem(PREFERENCIA, $('mantener').checked ? 'si' : 'no');
-  const { error } = await db.auth.signInWithPassword({ email: $('email').value, password: $('pass').value });
-  if (error) return aviso('Email o contraseña incorrectos.');
-  $('pass').value = '';
-  entrar();
-};
-
-(async () => {
-  if (!listo) { $('entrada').hidden = false; return aviso('Falta configurar config.js'); }
-  const { data } = await db.auth.getSession();
-  if (data.session) entrar(); else $('entrada').hidden = false;
-})();
-</script>
+<script src="panel.js"></script>
 </body>
 </html>
